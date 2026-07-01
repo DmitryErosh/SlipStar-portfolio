@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM / Аналитика · Админка</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.1);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .admin-header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #ffcc00, #ff8800);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .back-link {
+            color: #00ffc8;
+            text-decoration: none;
+            transition: 0.3s;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+        .back-link:hover {
+            color: #ff00c8;
+            transform: translateX(-5px);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(0, 255, 200, 0.06);
+            border-radius: 15px;
+            padding: 15px 20px;
+            text-align: center;
+        }
+        .stat-box .number {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ffc8, #ff00c8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-box .label {
+            color: #667788;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        .chart-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(0, 255, 200, 0.06);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .chart-container canvas {
+            max-height: 300px;
+        }
+        .kanban-container {
+            margin-top: 30px;
+        }
+        .kanban-container h2 {
+            color: #ccddee;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .kanban-container h2::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(0, 255, 200, 0.3), transparent);
+        }
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .kanban-column {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(0, 255, 200, 0.06);
+            border-radius: 16px;
+            padding: 16px;
+            min-height: 300px;
+        }
+        .kanban-column h3 {
+            color: #8899aa;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.05);
+            margin-bottom: 12px;
+        }
+        .kanban-column .column-count {
+            font-size: 0.7rem;
+            color: #445566;
+            background: rgba(0, 255, 200, 0.05);
+            padding: 2px 10px;
+            border-radius: 12px;
+            margin-left: 8px;
+        }
+        .kanban-task {
+            background: rgba(20, 20, 35, 0.8);
+            border: 1px solid rgba(0, 255, 200, 0.08);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            cursor: grab;
+            transition: 0.3s;
+            color: #ccddee;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .kanban-task:hover {
+            border-color: rgba(0, 255, 200, 0.2);
+            transform: translateX(3px);
+        }
+        .kanban-task.dragging {
+            opacity: 0.5;
+        }
+        .kanban-task .task-text {
+            flex: 1;
+            word-break: break-word;
+        }
+        .kanban-task .task-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .kanban-task .task-actions button {
+            background: none;
+            border: none;
+            color: #667788;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.8rem;
+            padding: 2px 4px;
+        }
+        .kanban-task .task-actions .edit-btn:hover {
+            color: #00ffc8;
+        }
+        .kanban-task .task-actions .delete-btn:hover {
+            color: #ff4466;
+        }
+        .kanban-column.drag-over {
+            border-color: #00ffc8;
+            background: rgba(0, 255, 200, 0.03);
+        }
+        .add-task-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .add-task-form input {
+            flex: 1;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 255, 200, 0.08);
+            border-radius: 8px;
+            color: #ccddee;
+            font-size: 0.85rem;
+            font-family: inherit;
+            outline: none;
+        }
+        .add-task-form input:focus {
+            border-color: #00ffc8;
+        }
+        .add-task-form button {
+            padding: 6px 14px;
+            background: linear-gradient(135deg, #00ffc8, #00ccaa);
+            color: #0a0a0f;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+        .add-task-form button:hover {
+            transform: scale(1.05);
+        }
+        @media (max-width: 1024px) {
+            .kanban-board { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .kanban-board { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h1>📊 CRM / Аналитика</h1>
+                <a href="admin.html" class="back-link">← Назад</a>
+            </div>
+
+            <!-- Статистика -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-box"><div class="number" id="statVisitsTotal">0</div><div class="label">👁️ Всего посещений</div></div>
+                <div class="stat-box"><div class="number" id="statVisitsToday">0</div><div class="label">📅 Сегодня</div></div>
+                <div class="stat-box"><div class="number" id="statVisitsWeek">0</div><div class="label">📆 За неделю</div></div>
+                <div class="stat-box"><div class="number" id="statVisitsMonth">0</div><div class="label">📆 За месяц</div></div>
+                <div class="stat-box"><div class="number" id="statLikesTotal">0</div><div class="label">❤️ Всего лайков</div></div>
+                <div class="stat-box"><div class="number" id="statFeedbackTotal">0</div><div class="label">💬 Сообщений в feedback</div></div>
+                <div class="stat-box"><div class="number" id="statUsersTotal">0</div><div class="label">👥 Пользователей</div></div>
+                <div class="stat-box"><div class="number" id="statTasksTotal">0</div><div class="label">📋 Всего задач</div></div>
+            </div>
+
+            <!-- График за 30 дней -->
+            <div class="chart-container">
+                <h3 style="color:#8899aa; font-size:1rem; margin-bottom:15px;">📈 Посещаемость за последние 30 дней</h3>
+                <canvas id="visitsChart"></canvas>
+            </div>
+
+            <!-- График по часам -->
+            <div class="chart-container">
+                <h3 style="color:#8899aa; font-size:1rem; margin-bottom:15px;">🕐 Посещения по часам (сегодня)</h3>
+                <canvas id="hoursChart" height="200"></canvas>
+            </div>
+
+            <!-- Канбан-доска -->
+            <div class="kanban-container">
+                <h2>📋 Планировщик задач</h2>
+                <div class="kanban-board" id="kanbanBoard"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/common.js"></script>
+    <script src="../../js/admin.js"></script>
+    <script src="../../js/admin-data.js"></script>
+    <script src="../../js/admin-ui.js"></script>
+    <script>
+        if (!requireAdmin()) throw new Error('Доступ запрещён');
+
+        // ===== ГРАФИК ЗА 30 ДНЕЙ =====
+        let chartInstance = null;
+        function renderChart() {
+            const visits = JSON.parse(localStorage.getItem('visits')) || {};
+            const dates = [], counts = [];
+            const today = new Date();
+            for (let i = 29; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(d.getDate() - i);
+                const dateStr = d.toISOString().split('T')[0];
+                dates.push(dateStr);
+                const data = visits[dateStr];
+                counts.push(typeof data === 'number' ? data : (data ? data.total : 0));
+            }
+            const ctx = document.getElementById('visitsChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Посещения',
+                        data: counts,
+                        borderColor: '#00ffc8',
+                        backgroundColor: 'rgba(0, 255, 200, 0.05)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointBackgroundColor: '#00ffc8',
+                        pointRadius: 2,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { labels: { color: '#8899aa', font: { family: 'Courier New, monospace' } } } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#667788', maxTicksLimit: 10, font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#667788', stepSize: 1, font: { size: 10 } }, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // ===== ГРАФИК ПО ЧАСАМ =====
+        let hoursChartInstance = null;
+        function renderHoursChart() {
+            const visits = getVisitStats();
+            const hoursData = visits.todayHours || {};
+            const labels = [], values = [];
+            for (let h = 0; h < 24; h++) {
+                labels.push(`${h}:00`);
+                values.push(hoursData[h] || 0);
+            }
+            const ctx = document.getElementById('hoursChart').getContext('2d');
+            if (hoursChartInstance) hoursChartInstance.destroy();
+            hoursChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Посещений',
+                        data: values,
+                        backgroundColor: 'rgba(0, 255, 200, 0.6)',
+                        borderColor: '#00ffc8',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#8899aa' } } },
+                    scales: {
+                        x: { ticks: { color: '#667788', maxTicksLimit: 24, font: { size: 8 } }, grid: { color: 'rgba(255,255,255,0.03)' } },
+                        y: { ticks: { color: '#667788', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.03)' }, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // ===== ОБНОВЛЕНИЕ СТАТИСТИКИ =====
+        function updateStats() {
+            const visits = getVisitStats();
+            const likes = getLikeStats();
+            const feedback = getFeedbackStats();
+            const users = getUsersList();
+            const tasks = getTasks();
+            const totalTasks = Object.values(tasks).reduce((sum, arr) => sum + arr.length, 0);
+
+            document.getElementById('statVisitsTotal').textContent = visits.total;
+            document.getElementById('statVisitsToday').textContent = visits.today;
+            document.getElementById('statVisitsWeek').textContent = visits.week;
+            document.getElementById('statVisitsMonth').textContent = visits.month;
+            document.getElementById('statLikesTotal').textContent = likes.total;
+            document.getElementById('statFeedbackTotal').textContent = feedback.total;
+            document.getElementById('statUsersTotal').textContent = users.length;
+            document.getElementById('statTasksTotal').textContent = totalTasks;
+
+            renderHoursChart(); // обновляем график по часам
+        }
+
+        // ===== КАНБАН-ДОСКА (без изменений) =====
+        const columns = [
+            { id: 'done', label: '✅ Выполнено' },
+            { id: 'waiting', label: '⏳ Ожидает' },
+            { id: 'started', label: '🔄 Начато' },
+            { id: 'archived', label: '📦 Архив' }
+        ];
+        let draggedTaskId = null, draggedFromColumn = null;
+
+        function renderKanban() {
+            const board = document.getElementById('kanbanBoard');
+            board.innerHTML = '';
+            const tasks = getTasks();
+            columns.forEach(col => {
+                const columnDiv = document.createElement('div');
+                columnDiv.className = 'kanban-column';
+                columnDiv.dataset.column = col.id;
+                const header = document.createElement('h3');
+                header.innerHTML = `${col.label} <span class="column-count">${(tasks[col.id] || []).length}</span>`;
+                columnDiv.appendChild(header);
+                const taskList = document.createElement('div');
+                taskList.className = 'task-list';
+                (tasks[col.id] || []).forEach(task => {
+                    const taskEl = document.createElement('div');
+                    taskEl.className = 'kanban-task';
+                    taskEl.draggable = true;
+                    taskEl.dataset.taskId = task.id;
+                    taskEl.dataset.column = col.id;
+                    taskEl.innerHTML = `
+                        <span class="task-text">${task.text}</span>
+                        <div class="task-actions">
+                            <button class="edit-btn" onclick="editTask('${task.id}', '${col.id}')"><i class="fas fa-pen"></i></button>
+                            <button class="delete-btn" onclick="deleteTaskHandler('${task.id}', '${col.id}')"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+                    taskEl.addEventListener('dragstart', (e) => {
+                        draggedTaskId = task.id;
+                        draggedFromColumn = col.id;
+                        taskEl.classList.add('dragging');
+                        e.dataTransfer.effectAllowed = 'move';
+                    });
+                    taskEl.addEventListener('dragend', () => { taskEl.classList.remove('dragging'); });
+                    taskList.appendChild(taskEl);
+                });
+                columnDiv.appendChild(taskList);
+                const form = document.createElement('form');
+                form.className = 'add-task-form';
+                form.innerHTML = `<input type="text" placeholder="Новая задача..." required><button type="submit">➕</button>`;
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const input = form.querySelector('input');
+                    const text = input.value.trim();
+                    if (!text) return;
+                    addTask(text, col.id);
+                    input.value = '';
+                    renderKanban();
+                    updateStats();
+                });
+                columnDiv.appendChild(form);
+                columnDiv.addEventListener('dragover', (e) => { e.preventDefault(); columnDiv.classList.add('drag-over'); });
+                columnDiv.addEventListener('dragleave', () => { columnDiv.classList.remove('drag-over'); });
+                columnDiv.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    columnDiv.classList.remove('drag-over');
+                    if (draggedTaskId && draggedFromColumn) {
+                        const toColumn = col.id;
+                        if (draggedFromColumn !== toColumn) {
+                            moveTask(parseInt(draggedTaskId), draggedFromColumn, toColumn);
+                            renderKanban();
+                            updateStats();
+                        }
+                        draggedTaskId = null;
+                        draggedFromColumn = null;
+                    }
+                });
+                board.appendChild(columnDiv);
+            });
+        }
+
+        function deleteTaskHandler(taskId, column) {
+            const tasks = getTasks();
+            const task = (tasks[column] || []).find(t => t.id == taskId);
+            if (!task) return;
+            showConfirmModal(`Вы уверены, что хотите удалить задачу «${task.text}»?`, function() {
+                deleteTask(parseInt(taskId), column);
+                renderKanban();
+                updateStats();
+                showNotification('🗑️ Задача удалена', 'warning');
+            });
+        }
+
+        function editTask(taskId, column) {
+            const tasks = getTasks();
+            const task = (tasks[column] || []).find(t => t.id == taskId);
+            if (!task) return;
+            const newText = prompt('Редактировать задачу:', task.text);
+            if (newText !== null && newText.trim()) {
+                updateTaskText(parseInt(taskId), column, newText.trim());
+                renderKanban();
+                updateStats();
+                showNotification('✅ Задача обновлена', 'success');
+            }
+        }
+
+        // ===== ИНИЦИАЛИЗАЦИЯ =====
+        // Генерируем тестовые данные в новом формате, если их нет
+        if (!localStorage.getItem('visits')) {
+            const visits = {};
+            const today = new Date();
+            for (let i = 29; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(d.getDate() - i);
+                const dateStr = d.toISOString().split('T')[0];
+                // Создаём объект с total и случайными часами
+                const total = Math.floor(Math.random() * 20) + 1;
+                const hours = {};
+                for (let h = 0; h < 24; h++) {
+                    if (Math.random() > 0.7) hours[h] = Math.floor(Math.random() * 5) + 1;
+                }
+                visits[dateStr] = { total, hours };
+            }
+            localStorage.setItem('visits', JSON.stringify(visits));
+        }
+
+        updateStats();
+        renderChart();
+        renderKanban();
+
+        console.log('%c📊 CRM / Аналитика загружена', 'font-size:18px; font-weight:bold; color:#ffcc00;');
+        console.log('%cПеретаскивайте задачи между колонками для изменения статуса', 'color:#667788;');
+    </script>
+</body>
+</html>

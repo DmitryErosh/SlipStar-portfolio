@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Slip_Star · Проекты в стиле киберпанк</title>
+    <meta name="description" content="Портфолио разработчика Slip_Star. Проекты в стиле киберпанк: веб-приложения, игры, ИИ-интерфейсы.">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* ===== ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ МОДАЛОК ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-box {
+            background: linear-gradient(145deg, #1a1a2e, #0f0f1a);
+            border: 1px solid rgba(0, 255, 200, 0.1);
+            border-radius: 30px;
+            max-width: 600px;
+            width: 100%;
+            padding: 35px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-box h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffcc00, #ff8800);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .modal-box .close-btn {
+            float: right;
+            background: none;
+            border: none;
+            color: #667788;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .modal-box .close-btn:hover {
+            color: #ff4466;
+            transform: rotate(90deg);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            color: #8899aa;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 255, 200, 0.08);
+            border-radius: 12px;
+            color: #ccddee;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: 0.3s;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #00ffc8;
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.05);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .form-group select option {
+            background: #0a0a0f;
+            color: #ccddee;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #00ffc8, #00ccaa);
+            color: #0a0a0f;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+            margin-top: 10px;
+        }
+        .btn-submit:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(0, 255, 200, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- PARTICLE BACKGROUND -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- ТОГГЛ ЭФФЕКТОВ -->
+    <button class="effects-toggle" id="effectsToggle">◈ ЭФФЕКТЫ</button>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- BACK TO TOP -->
+    <button class="back-to-top" id="backToTop" aria-label="Наверх">
+        <svg viewBox="0 0 24 24" width="28" height="28">
+            <path d="M12 4l-8 8 1.5 1.5L12 7l6.5 6.5L20 12l-8-8z" fill="currentColor"/>
+            <path d="M4 20h16v-2H4v2z" fill="currentColor"/>
+        </svg>
+    </button>
+
+    <!-- DARK WEB SIMULATOR -->
+    <div class="dark-web-toggle" id="darkWebToggle">
+        <span>⬛</span> Dark Web
+    </div>
+    <div class="dark-web-terminal" id="darkWebTerminal">
+        <div class="terminal-header">
+            <span class="terminal-dot red"></span>
+            <span class="terminal-dot yellow"></span>
+            <span class="terminal-dot green"></span>
+            <span class="terminal-title">DARK WEB SIMULATOR v2.0</span>
+            <button class="terminal-close" id="terminalClose">✕</button>
+        </div>
+        <div class="terminal-body" id="terminalBody">
+            <div class="terminal-line">> SYSTEM: INITIALIZING DARK WEB ACCESS...</div>
+            <div class="terminal-line">> CONNECTION: ENCRYPTED 🔒</div>
+            <div class="terminal-line">> NODE: SLIP_STAR_DB</div>
+            <div class="terminal-line">> COMMANDS: help, projects, stats, about, contact, clear</div>
+            <div class="terminal-line terminal-prompt" id="terminalPrompt">
+                <span class="prompt-symbol">></span>
+                <input type="text" id="terminalInput" placeholder="введите команду..." autofocus>
+            </div>
+        </div>
+    </div>
+
+    <!-- МИНИ-ИГРА -->
+    <div class="game-mini-toggle" id="gameMiniToggle">🎮 Игра</div>
+    <div class="game-mini-container" id="gameMiniContainer">
+        <div class="game-mini-header">
+            <span>NEON DODGE</span>
+            <button class="game-mini-close" id="gameMiniClose">✕</button>
+        </div>
+        <div class="game-mini-canvas-wrapper">
+            <canvas id="gameMiniCanvas" width="400" height="300"></canvas>
+        </div>
+        <div class="game-mini-controls">
+            <span>Счёт: <span id="gameMiniScore">0</span></span>
+            <button id="gameMiniRestart">↻</button>
+        </div>
+        <div class="game-mini-hint">◀ ▶ — двигаться</div>
+    </div>
+
+    <div class="container">
+        <!-- HEADER -->
+        <header class="header" role="banner">
+            <div class="logo" aria-label="Project Slip Star">
+                Project Slip_Star
+                <span>// v3.0</span>
+            </div>
+            <nav class="nav-terminal" role="navigation" aria-label="Основная навигация">
+                <a href="#projects" class="nav-link active" data-target="projects">[ПРОЕКТЫ]</a>
+                <a href="#stats" class="nav-link" data-target="stats">[СТАТИСТИКА]</a>
+                <a href="#blog" class="nav-link" data-target="blog">[ЛАБА]</a>
+                <a href="/pages/about.html" class="nav-link">[ОБ АВТОРЕ]</a>
+                <a href="/pages/feedback.html" class="nav-link">[ОБРАТНАЯ СВЯЗЬ]</a>
+                <a href="https://github.com/DmitryErosh" target="_blank" rel="noopener noreferrer" class="nav-link">[GITHUB]</a>
+                <a href="/pages/forum/forum.html" class="nav-link">[ФОРУМ]</a>
+                <span id="navUserStatus"></span>
+            </nav>
+        </header>
+
+        <!-- HERO -->
+        <section class="hero" aria-labelledby="hero-title">
+            <h1 id="hero-title" class="glitch" data-text="Добро пожаловать в мою лабораторию">
+                Добро пожаловать<br>в мою лабораторию
+            </h1>
+            <p>Здесь собраны мои проекты — от экспериментов с кодом до готовых решений. Каждый проект — это шаг вперёд.</p>
+            <div class="typing-text" role="status" aria-live="polite">system.ready = true // загрузка завершена</div>
+        </section>
+
+        <!-- СТАТИСТИКА -->
+        <div class="stats" id="stats" role="region" aria-label="Статистика проектов">
+            <div class="stat-item" role="article">
+                <div class="number" id="projectCount" data-target="6">0</div>
+                <div class="label">Всего проектов</div>
+            </div>
+            <div class="stat-item" role="article">
+                <div class="number" id="doneCount" data-target="2">0</div>
+                <div class="label">Завершено</div>
+            </div>
+            <div class="stat-item" role="article">
+                <div class="number" id="wipCount" data-target="3">0</div>
+                <div class="label">В работе</div>
+            </div>
+            <div class="stat-item" role="article">
+                <div class="number" id="ideaCount" data-target="1">0</div>
+                <div class="label">Идеи</div>
+            </div>
+        </div>
+
+        <!-- ПРОЕКТЫ -->
+        <div id="projects">
+            <h2 class="section-title">
+                <span>⚡ Активные проекты</span>
+                <span class="accent">// interactive</span>
+                <button id="addProjectBtn" class="admin-only" style="display:none; margin-left:auto; background:linear-gradient(135deg,#00ffc8,#00ccaa); color:#0a0a0f; border:none; border-radius:30px; padding:6px 16px; cursor:pointer; font-weight:600;">➕ Добавить проект</button>
+            </h2>
+
+            <div class="search-filter-area">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Поиск проектов..." aria-label="Поиск проектов">
+                    <button id="clearSearchBtn" class="clear-search" aria-label="Очистить поиск">✕</button>
+                </div>
+                <div class="category-filters" id="categoryFilters" role="group" aria-label="Категории проектов">
+                    <button class="category-btn active" data-category="all">Все</button>
+                    <button class="category-btn" data-category="games">🎮 Игры</button>
+                    <button class="category-btn" data-category="ai">🧠 AI</button>
+                    <button class="category-btn" data-category="tools">🛠️ Инструменты</button>
+                    <button class="category-btn" data-category="web">🌐 Веб</button>
+                </div>
+            </div>
+
+            <div class="filters" id="filterContainer" role="group" aria-label="Фильтр по статусу">
+                <button class="filter-btn active" data-filter="all" aria-pressed="true">Все</button>
+                <button class="filter-btn" data-filter="done" aria-pressed="false">✅ Готово</button>
+                <button class="filter-btn" data-filter="wip" aria-pressed="false">⚡ В работе</button>
+                <button class="filter-btn" data-filter="idea" aria-pressed="false">💡 Идеи</button>
+            </div>
+
+            <div class="projects-grid" id="projectsGrid" role="list"></div>
+
+            <div class="no-results" id="noResults" style="display: none;">
+                <p>🔍 Проектов не найдено. Попробуйте изменить фильтр.</p>
+            </div>
+        </div>
+
+        <!-- BLOG -->
+        <div id="blog">
+            <h2 class="section-title">
+                <span>🧪 Lab Notes</span>
+                <span class="accent">// дневник разработки</span>
+                <button id="addBlogBtn" class="admin-only" style="display:none; margin-left:auto; background:linear-gradient(135deg,#00ffc8,#00ccaa); color:#0a0a0f; border:none; border-radius:30px; padding:6px 16px; cursor:pointer; font-weight:600;">➕ Добавить запись</button>
+            </h2>
+            <div class="blog-grid" id="blogGrid"></div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="footer" role="contentinfo">
+            <p>
+                <span class="glow">✦</span> Project Slip_Star · 2026 
+                <span class="glow">✦</span> 
+                <span style="opacity:0.3;">//</span> 
+                cyberpunk · neon · code 
+                <span class="glow">✦</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ПРОСМОТРА ПРОЕКТА -->
+    <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+        <button class="close-btn" id="modalCloseBtn" aria-label="Закрыть">✕</button>
+        <div class="modal-box">
+            <div class="modal-icon" id="modalIcon">🚀</div>
+            <h2 id="modalTitle">Название проекта</h2>
+            <div class="modal-desc" id="modalDesc">Описание проекта</div>
+            <div class="modal-details" id="modalDetails">
+                <div class="detail-row"><span class="label">Статус</span><span class="value" id="modalStatus">—</span></div>
+                <div class="detail-row"><span class="label">Категория</span><span class="value" id="modalCategory">—</span></div>
+                <div class="detail-row"><span class="label">Теги</span><span class="value" id="modalTags">—</span></div>
+                <div class="detail-row"><span class="label">Дата</span><span class="value" id="modalDate">—</span></div>
+            </div>
+            <a href="#" class="modal-link disabled" id="modalLink" aria-disabled="true">В разработке →</a>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ПРОЕКТОВ (добавление/редактирование) -->
+    <div class="modal-overlay" id="projectModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeProjectModal()">✕</button>
+            <h2 id="projectModalTitle">➕ Добавить проект</h2>
+            <form id="projectForm">
+                <input type="hidden" id="editProjectId" value="">
+                <div class="form-group">
+                    <label for="pTitle">Название *</label>
+                    <input type="text" id="pTitle" required placeholder="Например: Cyberpunk App">
+                </div>
+                <div class="form-group">
+                    <label for="pIcon">Иконка (эмодзи)</label>
+                    <input type="text" id="pIcon" placeholder="🚀" maxlength="2">
+                </div>
+                <div class="form-group">
+                    <label for="pDesc">Краткое описание *</label>
+                    <input type="text" id="pDesc" required placeholder="Краткое описание проекта">
+                </div>
+                <div class="form-group">
+                    <label for="pFullDesc">Полное описание</label>
+                    <textarea id="pFullDesc" placeholder="Детальное описание проекта..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="pStatus">Статус</label>
+                    <select id="pStatus">
+                        <option value="done">✅ Готово</option>
+                        <option value="wip" selected>⚡ В работе</option>
+                        <option value="idea">💡 Идея</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="pCategory">Категория</label>
+                    <select id="pCategory">
+                        <option value="games">🎮 Игры</option>
+                        <option value="ai">🧠 AI</option>
+                        <option value="tools">🛠️ Инструменты</option>
+                        <option value="web">🌐 Веб</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="pTags">Теги (через запятую)</label>
+                    <input type="text" id="pTags" placeholder="HTML, CSS, JavaScript">
+                </div>
+                <div class="form-group">
+                    <label for="pLink">Ссылка на проект</label>
+                    <input type="text" id="pLink" placeholder="https://example.com">
+                </div>
+                <button type="submit" class="btn-submit">🚀 Сохранить</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ БЛОГОВ (добавление/редактирование) -->
+    <div class="modal-overlay" id="blogModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeBlogModal()">✕</button>
+            <h2 id="blogModalTitle">➕ Добавить запись</h2>
+            <form id="blogForm">
+                <input type="hidden" id="editBlogId" value="">
+                <div class="form-group">
+                    <label for="bTitle">Заголовок *</label>
+                    <input type="text" id="bTitle" required placeholder="Заголовок статьи">
+                </div>
+                <div class="form-group">
+                    <label for="bDesc">Краткое описание *</label>
+                    <input type="text" id="bDesc" required placeholder="Краткое описание">
+                </div>
+                <div class="form-group">
+                    <label for="bTags">Теги (через запятую)</label>
+                    <input type="text" id="bTags" placeholder="AI, JavaScript, Design">
+                </div>
+                <div class="form-group">
+                    <label for="bLink">Ссылка на статью *</label>
+                    <input type="text" id="bLink" required placeholder="/pages/blog/blog-article.html">
+                </div>
+                <button type="submit" class="btn-submit">🚀 Сохранить</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Скрипты -->
+    <script src="/js/auth.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/forum.js"></script>
+    <script src="/js/admin-data.js"></script>
+    <script src="/js/admin-ui.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>

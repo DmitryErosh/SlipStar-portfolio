@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тема · Форум</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .topic-container { max-width:900px; margin:0 auto; padding:20px; position:relative; z-index:1; }
+        .topic-header { display:flex; justify-content:space-between; align-items:flex-start; padding:20px 0; border-bottom:1px solid rgba(0,255,200,0.1); margin-bottom:30px; flex-wrap:wrap; gap:15px; }
+        .topic-header .topic-info h1 { font-size:2rem; color:#ccddee; margin-bottom:5px; }
+        .topic-header .topic-info .meta { color:#667788; font-size:0.8rem; font-family:'Courier New',monospace; }
+        .topic-header .topic-info .meta span { margin-right:15px; }
+        .btn-secondary { padding:8px 20px; border-radius:30px; background:rgba(255,255,255,0.05); border:1px solid rgba(0,255,200,0.1); color:#8899aa; text-decoration:none; transition:0.3s; font-size:0.9rem; }
+        .btn-secondary:hover { border-color:#00ffc8; color:#00ffc8; }
+        .btn-danger { padding:8px 20px; border-radius:30px; background:rgba(255,0,100,0.05); border:1px solid rgba(255,0,100,0.1); color:#ff4466; text-decoration:none; transition:0.3s; font-size:0.9rem; cursor:pointer; }
+        .btn-danger:hover { background:rgba(255,0,100,0.1); border-color:#ff4466; }
+        .post { background:rgba(255,255,255,0.02); border:1px solid rgba(0,255,200,0.04); border-radius:16px; padding:20px 24px; margin-bottom:20px; transition:0.3s; }
+        .post:hover { border-color:rgba(0,255,200,0.08); }
+        .post .post-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px; }
+        .post .post-author { display:flex; align-items:center; gap:10px; }
+        .post .post-author .avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,#00ffc8,#ff00c8); display:flex; align-items:center; justify-content:center; font-size:0.9rem; color:#0a0a0f; font-weight:700; }
+        .post .post-author .name { color:#ccddee; font-weight:600; }
+        .post .post-author .role { font-size:0.55rem; padding:2px 8px; border-radius:12px; background:rgba(0,255,200,0.08); color:#00ffc8; }
+        .post .post-author .role.admin { background:rgba(255,200,0,0.12); color:#ffcc00; border:1px solid rgba(255,200,0,0.15); }
+        .post .post-date { color:#445566; font-size:0.7rem; font-family:'Courier New',monospace; }
+        .post .post-content { color:#ccddee; line-height:1.8; word-wrap:break-word; }
+        .post .post-footer { margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.03); display:flex; justify-content:flex-end; gap:8px; }
+        .post .post-footer button { background:none; border:none; cursor:pointer; font-size:0.75rem; padding:4px 10px; border-radius:12px; transition:0.3s; font-family:inherit; }
+        .post .post-footer .edit-btn { color:#00ffc8; }
+        .post .post-footer .edit-btn:hover { background:rgba(0,255,200,0.08); }
+        .post .post-footer .delete-btn { color:#ff4466; }
+        .post .post-footer .delete-btn:hover { background:rgba(255,68,102,0.08); }
+        .reply-form { margin-top:30px; padding:25px; background:rgba(255,255,255,0.02); border:1px solid rgba(0,255,200,0.06); border-radius:16px; }
+        .reply-form h3 { color:#8899aa; margin-bottom:15px; font-size:1rem; }
+        .reply-form textarea { width:100%; padding:12px 16px; background:rgba(255,255,255,0.03); border:1px solid rgba(0,255,200,0.08); border-radius:12px; color:#ccddee; font-size:1rem; font-family:inherit; transition:0.3s; outline:none; resize:vertical; min-height:100px; }
+        .reply-form textarea:focus { border-color:#00ffc8; box-shadow:0 0 20px rgba(0,255,200,0.05); }
+        .reply-form .form-actions { display:flex; gap:12px; margin-top:15px; flex-wrap:wrap; }
+        .btn-primary { padding:10px 24px; background:linear-gradient(135deg,#00ffc8,#00ccaa); color:#0a0a0f; border:none; border-radius:30px; font-weight:600; cursor:pointer; transition:0.3s; font-family:inherit; font-size:0.95rem; }
+        .btn-primary:hover { transform:scale(1.05); box-shadow:0 0 30px rgba(0,255,200,0.2); }
+        .login-to-reply { text-align:center; padding:30px; background:rgba(255,255,255,0.02); border:1px solid rgba(0,255,200,0.06); border-radius:16px; margin-top:30px; }
+        .login-to-reply .icon { font-size:3rem; display:block; margin-bottom:10px; }
+        .login-to-reply a { color:#00ffc8; text-decoration:none; }
+        .login-to-reply a:hover { text-decoration:underline; }
+        .actions { display:flex; gap:10px; flex-wrap:wrap; }
+        .error-message { background:rgba(255,0,100,0.08); border:1px solid rgba(255,0,100,0.1); border-radius:12px; padding:12px 16px; color:#ff4466; margin-bottom:15px; }
+        @media (max-width:768px) { .topic-header { flex-direction:column; } .topic-header .topic-info h1 { font-size:1.5rem; } .post .post-header { flex-direction:column; align-items:flex-start; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topic-container" id="topicContainer">
+            <!-- генерируется JS -->
+        </div>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/forum.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const topicId = parseInt(urlParams.get('id'));
+        if (!topicId) window.location.href = 'forum.html';
+
+        let currentTopic = null;
+        const user = getCurrentUser();
+        // ИСПРАВЛЕНО: используем функцию isAdmin() из auth.js, не объявляем переменную
+        // const isAdmin = user && user.role === 'admin'; // УБРАТЬ
+
+        function loadTopic() {
+            const topic = getTopic(topicId);
+            if (!topic) {
+                document.getElementById('topicContainer').innerHTML = '<p>Тема не найдена.</p>';
+                return;
+            }
+            currentTopic = topic;
+
+            const container = document.getElementById('topicContainer');
+            let html = `
+                <div class="topic-header">
+                    <div class="topic-info">
+                        <h1>${topic.title}</h1>
+                        <div class="meta">
+                            <span>👤 ${topic.author}</span>
+                            <span>📅 ${new Date(topic.createdAt).toLocaleString()}</span>
+                            <span>👁️ ${topic.views || 0} просмотров</span>
+                            <span>💬 ${topic.replies} ответов</span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <a href="forum.html" class="btn-secondary">← Назад</a>
+                        ${isAdmin() ? `<button onclick="deleteTopic(${topic.id})" class="btn-danger">🗑️ Удалить тему</button>` : ''}
+                    </div>
+                </div>
+                <div id="postsContainer">
+            `;
+
+            topic.posts.forEach(post => {
+                html += `
+                    <div class="post" id="post-${post.id}">
+                        <div class="post-header">
+                            <div class="post-author">
+                                <div class="avatar">${post.author.charAt(0)}</div>
+                                <span class="name">${post.author}</span>
+                                ${post.authorId === 1 ? '<span class="role admin">👑 ADMIN</span>' : ''}
+                            </div>
+                            <span class="post-date">
+                                ${new Date(post.createdAt).toLocaleString()}
+                                ${post.edited ? '<span style="color:#445566; font-style:italic;">(ред.)</span>' : ''}
+                            </span>
+                        </div>
+                        <div class="post-content">${post.content.replace(/\n/g, '<br>')}</div>
+                        ${(isAdmin() || post.authorId === user?.id) ? `
+                            <div class="post-footer">
+                                <button class="edit-btn" onclick="editPost(${post.id})">✏️ Редактировать</button>
+                                ${isAdmin() ? `<button class="delete-btn" onclick="deletePost(${post.id})">🗑️ Удалить</button>` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+
+            if (user && topic.status !== 'closed') {
+                html += `
+                    <div class="reply-form">
+                        <h3>💬 Написать ответ</h3>
+                        <form id="replyForm">
+                            <textarea name="content" placeholder="Введите ваше сообщение..." required minlength="3"></textarea>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">🚀 Отправить</button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+            } else if (topic.status === 'closed') {
+                html += `<div class="login-to-reply"><span class="icon">🔒</span><p>Эта тема закрыта для ответов.</p></div>`;
+            } else {
+                html += `
+                    <div class="login-to-reply">
+                        <span class="icon">🔐</span>
+                        <p>Чтобы ответить, <a href="../auth.html">войдите</a> или <a href="../auth.html">зарегистрируйтесь</a>.</p>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+
+            const form = document.getElementById('replyForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const content = this.querySelector('textarea').value.trim();
+                    if (content.length < 3) {
+                        alert('Сообщение должно быть минимум 3 символа');
+                        return;
+                    }
+                    const result = addPost(topicId, content, user.id, user.username);
+                    if (result) loadTopic();
+                });
+            }
+        }
+
+        // Админские функции
+        window.deleteTopic = function(id) {
+    const topic = getTopic(id);
+    if (!topic) return;
+    if (!confirm(`Вы уверены, что хотите удалить тему «${topic.title}» и все сообщения в ней?`)) return;
+    deleteTopic(id);
+    window.location.href = '/pages/forum/forum.html';
+};
+
+        window.deletePost = function(postId) {
+    const topic = getTopic(topicId);
+    if (!topic) return;
+    const post = topic.posts.find(p => p.id === postId);
+    if (!post) return;
+    if (!confirm(`Вы уверены, что хотите удалить сообщение от «${post.author}»?`)) return;
+    deletePost(topicId, postId);
+    loadTopic();
+};
+
+        window.editPost = function(postId) {
+            const newContent = prompt('Введите новый текст:');
+            if (newContent === null || newContent.trim().length < 3) return;
+            updatePost(topicId, postId, newContent.trim());
+            loadTopic();
+        };
+
+        // Увеличиваем просмотры
+        (function incrementViews() {
+            const topics = getTopics();
+            const topic = topics.find(t => t.id === topicId);
+            if (topic) {
+                topic.views = (topic.views || 0) + 1;
+                saveTopics(topics);
+            }
+        })();
+
+        loadTopic();
+    </script>
+</body>
+</html>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Об авторе · Slip_Star</title>
+    <meta name="description" content="Slip_Star — разработчик, создающий проекты в стиле киберпанк. Навыки, опыт, контакты.">
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* ===== ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ КОНТАКТОВ В ПРОФИЛЕ ===== */
+        .profile-contact {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(0, 255, 200, 0.08);
+        }
+
+        .profile-contact .contact-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #8899aa;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            padding: 6px 14px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(0, 255, 200, 0.04);
+        }
+
+        .profile-contact .contact-link:hover {
+            color: #00ffc8;
+            border-color: rgba(0, 255, 200, 0.15);
+            background: rgba(0, 255, 200, 0.04);
+            transform: translateY(-2px);
+        }
+
+        .profile-contact .contact-link i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+            color: #00ffc8;
+        }
+
+        /* Остальные стили (profile-section, skills, timeline и т.д.) */
+        .about-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .about-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.1);
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .about-header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #00ffc8, #ff00c8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .back-link {
+            color: #00ffc8;
+            text-decoration: none;
+            transition: 0.3s;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .back-link:hover {
+            color: #ff00c8;
+            transform: translateX(-5px);
+        }
+
+        .profile-section {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+            margin-bottom: 60px;
+            flex-wrap: wrap;
+            background: linear-gradient(145deg, rgba(20, 20, 35, 0.6), rgba(10, 10, 20, 0.8));
+            border: 1px solid rgba(0, 255, 200, 0.06);
+            border-radius: 30px;
+            padding: 30px;
+        }
+
+        .profile-avatar {
+            flex-shrink: 0;
+        }
+
+        .profile-avatar img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #00ffc8;
+            box-shadow: 0 0 40px rgba(0, 255, 200, 0.15);
+            transition: 0.3s;
+        }
+
+        .profile-avatar img:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 60px rgba(0, 255, 200, 0.25);
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-info .glitch-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ffc8, #ff00c8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .profile-info .tagline {
+            color: #8899aa;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .profile-info .tagline::before {
+            content: '> ';
+            color: #00ffc8;
+            opacity: 0.5;
+        }
+
+        .profile-info .bio-text {
+            color: #8899aa;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .profile-info .bio-text strong {
+            color: #ccddee;
+        }
+
+        .skills-section {
+            margin-bottom: 60px;
+        }
+        .skills-section h2 {
+            font-size: 1.8rem;
+            color: #ccddee;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .skills-section h2::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(0, 255, 200, 0.3), transparent);
+        }
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .skill-card {
+            background: linear-gradient(145deg, rgba(20, 20, 35, 0.6), rgba(10, 10, 20, 0.8));
+            border: 1px solid rgba(0, 255, 200, 0.06);
+            border-radius: 20px;
+            padding: 20px 25px;
+            transition: 0.3s;
+        }
+        .skill-card:hover {
+            border-color: rgba(0, 255, 200, 0.12);
+            transform: translateY(-3px);
+        }
+        .skill-card .skill-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .skill-card .skill-name {
+            color: #ccddee;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .skill-card .skill-icon {
+            font-size: 1.5rem;
+        }
+        .skill-card .skill-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .skill-card .skill-bar .skill-fill {
+            height: 100%;
+            border-radius: 2px;
+            background: linear-gradient(90deg, #00ffc8, #ff00c8);
+            transition: width 1s ease;
+            width: 0%;
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.15);
+        }
+        .skill-card .skill-percent {
+            color: #667788;
+            font-size: 0.8rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timeline-section {
+            margin-bottom: 60px;
+        }
+        .timeline-section h2 {
+            font-size: 1.8rem;
+            color: #ccddee;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .timeline-section h2::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(0, 255, 200, 0.3), transparent);
+        }
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, #00ffc8, #ff00c8, #00ffc8);
+            opacity: 0.3;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding-left: 25px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -22px;
+            top: 6px;
+            width: 12px;
+            height: 12px;
+            background: #00ffc8;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.3);
+            border: 2px solid #0a0a0f;
+        }
+        .timeline-item .timeline-date {
+            color: #00ffc8;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+        .timeline-item .timeline-title {
+            color: #ccddee;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 3px 0 5px;
+        }
+        .timeline-item .timeline-desc {
+            color: #8899aa;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .timeline-item .timeline-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .timeline-item .timeline-tags span {
+            font-size: 0.65rem;
+            padding: 2px 10px;
+            border-radius: 12px;
+            background: rgba(0, 255, 200, 0.04);
+            color: #667788;
+            border: 1px solid rgba(0, 255, 200, 0.04);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .profile-section {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 20px;
+            }
+            .profile-avatar img { width: 140px; height: 140px; }
+            .profile-info .glitch-name { font-size: 2rem; }
+            .timeline { padding-left: 20px; }
+            .timeline-item { padding-left: 15px; }
+            .timeline-item::before { left: -17px; width: 10px; height: 10px; }
+            .profile-contact {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .skills-grid { grid-template-columns: 1fr; }
+            .profile-contact .contact-link {
+                font-size: 0.8rem;
+                padding: 4px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="about-container">
+            <!-- ===== ШАПКА ===== -->
+            <div class="about-header">
+                <h1>// ОБ АВТОРЕ</h1>
+                <a href="../index.html" class="back-link">← Вернуться</a>
+            </div>
+
+            <!-- ===== ПРОФИЛЬ + КОНТАКТЫ ===== -->
+            <div class="profile-section">
+                <div class="profile-avatar">
+                    <img src="../assets/avatar.jpg" alt="Slip_Star">
+                </div>
+                <div class="profile-info">
+                    <div class="glitch-name">Slip_Star</div>
+                    <div class="tagline">system.creator = "Дмитрий" // разработчик, киберпанк-энтузиаст</div>
+                    <div class="bio-text">
+                        <p>Привет! Я <strong>Дмитрий</strong> — разработчик, который создаёт проекты в стиле киберпанк. Я объединяю код, дизайн и креативность в интерактивные продукты.</p>
+                        <p style="margin-top: 10px;">Мой путь начался с экспериментов с веб-технологиями и перерос в создание полноценных приложений, игр и ИИ-интерфейсов. Каждый проект — это возможность попробовать что-то новое.</p>
+                        <p style="margin-top: 10px; color: #667788; font-family: 'Courier New', monospace; font-size: 0.8rem;">
+                            &gt; skills: [HTML, CSS, JavaScript, Python, AI, GameDev]
+                        </p>
+                    </div>
+
+                    <!-- ===== КОНТАКТЫ (без кнопки копирования) ===== -->
+                    <div class="profile-contact">
+                        <a href="mailto:Slip_Star@mail.ru" class="contact-link">
+                            <i class="fas fa-envelope"></i> Slip_Star@mail.ru
+                        </a>
+                        <a href="https://github.com/DmitryErosh" target="_blank" rel="noopener noreferrer" class="contact-link">
+                            <i class="fab fa-github"></i> DmitryErosh
+                        </a>
+                        <a href="https://t.me/di_ero" target="_blank" rel="noopener noreferrer" class="contact-link">
+                            <i class="fab fa-telegram-plane"></i> @di_ero
+                        </a>
+                        <a href="https://vk.com/dmitry_eroshkin" target="_blank" rel="noopener noreferrer" class="contact-link">
+                            <i class="fab fa-vk"></i> Дмитрий
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== НАВЫКИ ===== -->
+            <div class="skills-section">
+                <h2>⚡ Навыки</h2>
+                <div class="skills-grid" id="skillsGrid">
+                    <!-- генерируется JS -->
+                </div>
+            </div>
+
+            <!-- ===== ТАЙМЛАЙН ===== -->
+            <div class="timeline-section">
+                <h2>📜 Хронология</h2>
+                <div class="timeline" id="timeline">
+                    <!-- генерируется JS -->
+                </div>
+            </div>
+
+            <!-- ===== ФУТЕР ===== -->
+            <footer style="border-top: 1px solid rgba(0, 255, 200, 0.05); padding: 20px 0; text-align: center; color: #445566; font-size: 0.7rem; letter-spacing: 1px; margin-top: 20px;">
+                <span class="glow" style="color: #00ffc8; opacity: 0.4;">✦</span> Slip_Star · 2026 
+                <span style="opacity:0.3;">//</span> 
+                cyberpunk · code · neon 
+                <span class="glow" style="color: #00ffc8; opacity: 0.4;">✦</span>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ===== СКРИПТЫ ===== -->
+    <script src="../js/auth.js"></script>
+    <script src="../js/common.js"></script>
+    <script>
+        // ===== НАВЫКИ =====
+        const skills = [
+            { name: 'HTML / CSS', icon: '🎨', percent: 90 },
+            { name: 'JavaScript', icon: '⚡', percent: 85 },
+            { name: 'Python', icon: '🐍', percent: 70 },
+            { name: 'React / Vue', icon: '⚛️', percent: 60 },
+            { name: 'GameDev (JS)', icon: '🕹️', percent: 75 },
+            { name: 'AI / API', icon: '🧠', percent: 65 },
+            { name: 'UI/UX Design', icon: '🎯', percent: 70 },
+            { name: 'Git / CI', icon: '🔧', percent: 80 }
+        ];
+
+        function renderSkills() {
+            const grid = document.getElementById('skillsGrid');
+            grid.innerHTML = '';
+
+            skills.forEach(skill => {
+                const card = document.createElement('div');
+                card.className = 'skill-card';
+                card.innerHTML = `
+                    <div class="skill-header">
+                        <span class="skill-name">${skill.name}</span>
+                        <span class="skill-icon">${skill.icon}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span class="skill-percent">${skill.percent}%</span>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-fill" data-percent="${skill.percent}"></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            animateSkills();
+        }
+
+        function animateSkills() {
+            const fills = document.querySelectorAll('.skill-fill');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const fill = entry.target;
+                        const percent = fill.dataset.percent;
+                        setTimeout(() => {
+                            fill.style.width = `${percent}%`;
+                        }, 200);
+                    }
+                });
+            }, { threshold: 0.3 });
+
+            fills.forEach(fill => observer.observe(fill));
+        }
+
+        // ===== ТАЙМЛАЙН =====
+        const timelineData = [
+            {
+                date: '2026',
+                title: 'Project Slip_Star',
+                desc: 'Создание портфолио в стиле киберпанк. Интеграция ИИ-чата, игр и интерактивных проектов.',
+                tags: ['Портфолио', 'Киберпанк', 'ИИ']
+            },
+            {
+                date: '2025 — 2026',
+                title: 'Барабаны сепараторов',
+                desc: 'Разработка производственного веб-приложения с синхронизацией через Google Sheets и историей замен.',
+                tags: ['Веб-приложение', 'Google Sheets API', 'Производство']
+            },
+            {
+                date: '2024 — 2025',
+                title: 'Игровые проекты',
+                desc: 'Создание Neon Tetris, игрового дашборда и эксперименты с гейм-дизайном в браузере.',
+                tags: ['GameDev', 'JavaScript', 'Игры']
+            },
+            {
+                date: '2023 — 2024',
+                title: 'Изучение ИИ и API',
+                desc: 'Интеграция нейросетей в веб-приложения. Эксперименты с OpenRouter, ChatGPT и локальными моделями.',
+                tags: ['AI', 'API', 'OpenRouter']
+            }
+        ];
+
+        function renderTimeline() {
+            const container = document.getElementById('timeline');
+            container.innerHTML = '';
+
+            timelineData.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'timeline-item';
+                div.innerHTML = `
+                    <div class="timeline-date">${item.date}</div>
+                    <div class="timeline-title">${item.title}</div>
+                    <div class="timeline-desc">${item.desc}</div>
+                    <div class="timeline-tags">
+                        ${item.tags.map(tag => `<span>#${tag}</span>`).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // ===== ИНИЦИАЛИЗАЦИЯ =====
+        renderSkills();
+        renderTimeline();
+
+        console.log('%c📡 Страница об авторе загружена', 'color:#00ffc8; font-size:16px;');
+        console.log('%cНавыки и таймлайн активированы', 'color:#667788;');
+    </script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель · Slip_Star</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.1);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .admin-header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #ffcc00, #ff8800);
+              -webkit-background-clip: text;
+              background-clip: text;
+              -webkit-text-fill-color: transparent;
+        }
+
+        .admin-header .user-info {
+            color: #667788;
+            font-size: 0.85rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .admin-header .user-info strong {
+            color: #00ffc8;
+        }
+
+        .back-link {
+            color: #00ffc8;
+            text-decoration: none;
+            transition: 0.3s;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .back-link:hover {
+            color: #ff00c8;
+            transform: translateX(-5px);
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .admin-card {
+            background: linear-gradient(145deg, rgba(20, 20, 35, 0.8), rgba(10, 10, 20, 0.9));
+            border: 1px solid rgba(0, 255, 200, 0.06);
+            border-radius: 20px;
+            padding: 25px 30px;
+            transition: 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .admin-card:hover {
+            border-color: rgba(0, 255, 200, 0.15);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .admin-card .card-icon {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .admin-card h3 {
+            color: #ccddee;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .admin-card p {
+            color: #667788;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .admin-card .stat-badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 255, 200, 0.08);
+            color: #00ffc8;
+            border: 1px solid rgba(0, 255, 200, 0.1);
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(0, 255, 200, 0.06);
+            border-radius: 15px;
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ffc8, #ff00c8);
+              -webkit-background-clip: text;
+              background-clip: text;
+              -webkit-text-fill-color: transparent;
+        }
+
+        .stat-box .label {
+            color: #667788;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .admin-header { flex-direction: column; align-items: flex-start; }
+            .admin-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="admin-container">
+            <div class="admin-header">
+                <div>
+                    <h1>👑 Админ-панель</h1>
+                    <div class="user-info">
+                        <span>👤 <strong id="adminUsername">Загрузка...</strong></span>
+                        <span style="margin-left: 15px;">🎯 роль: <strong style="color:#ffcc00;">ADMIN</strong></span>
+                    </div>
+                </div>
+                <a href="../../index.html" class="back-link">← На главную</a>
+            </div>
+
+            <!-- Статистика -->
+            <div class="admin-stats" id="statsContainer">
+                <div class="stat-box">
+                    <div class="number" id="statProjects">0</div>
+                    <div class="label">📁 Проектов</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="statBlog">0</div>
+                    <div class="label">📝 Записей в блоге</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="statUsers">0</div>
+                    <div class="label">👥 Пользователей</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="statForum">0</div>
+                    <div class="label">💬 Тем на форуме</div>
+                </div>
+            </div>
+
+            <!-- Карточки управления -->
+            <div class="admin-grid">
+                <a href="admin-projects.html" class="admin-card">
+                    <span class="card-icon">📁</span>
+                    <h3>Управление проектами</h3>
+                    <p>Добавляй, редактируй и удаляй проекты в портфолио</p>
+                    <span class="stat-badge" id="badgeProjects">0 проектов</span>
+                </a>
+
+                <a href="admin-blog.html" class="admin-card">
+                    <span class="card-icon">📝</span>
+                    <h3>Управление блогом</h3>
+                    <p>Создавай, редактируй и удаляй записи в Lab Notes</p>
+                    <span class="stat-badge" id="badgeBlog">0 записей</span>
+                </a>
+
+                <a href="admin-users.html" class="admin-card">
+                    <span class="card-icon">👥</span>
+                    <h3>Управление пользователями</h3>
+                    <p>Просматривай и удаляй зарегистрированных пользователей</p>
+                    <span class="stat-badge" id="badgeUsers">0 пользователей</span>
+                </a>
+
+                <a href="../forum/forum.html" class="admin-card" style="border-color: rgba(255,200,0,0.1);">
+                    <span class="card-icon">💬</span>
+                    <h3>Модерация форума</h3>
+                    <p>Управление темами и сообщениями (уже доступно)</p>
+                    <span class="stat-badge" style="border-color: rgba(255,200,0,0.2); color: #ffcc00;">Перейти →</span>
+                </a>
+                <a href="admin-crm.html" class="admin-card" style="border-color: rgba(0, 255, 200, 0.1);">
+    <span class="card-icon">📊</span>
+    <h3>CRM / Аналитика</h3>
+    <p>Статистика посещений, лайков, обратной связи и канбан-доска</p>
+    <span class="stat-badge" style="border-color: rgba(0, 255, 200, 0.2); color: #00ffc8;">Перейти →</span>
+</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/common.js"></script>
+    <script src="../../js/admin.js"></script>
+    <script src="../../js/admin-data.js"></script>
+    <script src="../../js/forum.js"></script>
+    <script>
+        // ===== ПРОВЕРКА ПРАВ =====
+        if (!requireAdmin()) {
+            throw new Error('Доступ запрещён');
+        }
+
+        // ===== ЗАГРУЗКА ДАННЫХ =====
+        function loadStats() {
+            const stats = getStats();
+            const projects = getProjects();
+            const blogPosts = getBlogPosts();
+            const users = getUsersList();
+            const topics = getTopics();
+
+            document.getElementById('statProjects').textContent = stats.totalProjects;
+            document.getElementById('statBlog').textContent = stats.totalBlogPosts;
+            document.getElementById('statUsers').textContent = stats.totalUsers;
+            document.getElementById('statForum').textContent = topics.length;
+
+            document.getElementById('badgeProjects').textContent = stats.totalProjects + ' проектов';
+            document.getElementById('badgeBlog').textContent = stats.totalBlogPosts + ' записей';
+            document.getElementById('badgeUsers').textContent = stats.totalUsers + ' пользователей';
+
+            // Имя админа
+            const user = getCurrentUser();
+            if (user) {
+                document.getElementById('adminUsername').textContent = user.username;
+            }
+        }
+
+        loadStats();
+        // ---- ТРЕКИНГ ПОСЕЩЕНИЙ (только для админа?) ----
+// Можно включить для всех, но пока просто вызываем при каждой загрузке
+trackVisit();
+
+        console.log('%c👑 Админ-панель загружена', 'font-size:18px; font-weight:bold; color:#ffcc00;');
+        console.log('%cУправляйте проектами, блогом и пользователями', 'color:#667788;');
+    </script>
+</body>
+</html>

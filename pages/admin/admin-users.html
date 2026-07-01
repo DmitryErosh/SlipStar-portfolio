@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление пользователями · Админка</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.1);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .admin-header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #ffcc00, #ff8800);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .back-link {
+            color: #00ffc8;
+            text-decoration: none;
+            transition: 0.3s;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .back-link:hover {
+            color: #ff00c8;
+            transform: translateX(-5px);
+        }
+
+        .btn-danger {
+            padding: 6px 16px;
+            background: rgba(255, 0, 100, 0.1);
+            color: #ff4466;
+            border: 1px solid rgba(255, 0, 100, 0.2);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 0, 100, 0.2);
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table th {
+            text-align: left;
+            color: #667788;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.05);
+            font-weight: 400;
+        }
+
+        .users-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.03);
+            vertical-align: middle;
+            color: #8899aa;
+            font-size: 0.9rem;
+        }
+
+        .users-table tr:hover td {
+            background: rgba(0, 255, 200, 0.02);
+        }
+
+        .role-badge {
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .role-badge.admin {
+            background: rgba(255, 200, 0, 0.12);
+            color: #ffcc00;
+        }
+
+        .role-badge.user {
+            background: rgba(0, 255, 200, 0.12);
+            color: #00ffc8;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #445566;
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        .current-user-badge {
+            background: rgba(0, 255, 200, 0.05);
+            border: 1px solid rgba(0, 255, 200, 0.1);
+            border-radius: 12px;
+            padding: 2px 10px;
+            font-size: 0.65rem;
+            color: #00ffc8;
+        }
+
+        @media (max-width: 768px) {
+            .users-table { font-size: 0.8rem; }
+            .users-table td, .users-table th { padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h1>👥 Управление пользователями</h1>
+                <a href="admin.html" class="back-link">← Назад</a>
+            </div>
+
+            <div id="usersContainer">
+                <!-- генерируется JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/common.js"></script>
+    <script src="../../js/admin.js"></script>
+    <script src="../../js/admin-data.js"></script>
+    <script>
+        // ===== ПРОВЕРКА ПРАВ =====
+        if (!requireAdmin()) {
+            throw new Error('Доступ запрещён');
+        }
+
+        function renderUsers() {
+            const container = document.getElementById('usersContainer');
+            const users = getUsersList();
+            const currentUser = getCurrentUser();
+
+            if (users.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="icon">👤</span>
+                        <p>Нет зарегистрированных пользователей.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `<table class="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя пользователя</th>
+                        <th>Email</th>
+                        <th>Роль</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            users.forEach(u => {
+                const isCurrentUser = currentUser && currentUser.id === u.id;
+                const roleLabel = u.role === 'admin' ? '👑 ADMIN' : '👤 USER';
+                const roleClass = u.role === 'admin' ? 'admin' : 'user';
+
+                html += `
+                    <tr>
+                        <td style="color:#445566; font-size:0.8rem;">${u.id}</td>
+                        <td><strong style="color:#ccddee;">${u.username} ${isCurrentUser ? '<span class="current-user-badge">ВЫ</span>' : ''}</strong></td>
+                        <td style="color:#667788;">${u.email}</td>
+                        <td><span class="role-badge ${roleClass}">${roleLabel}</span></td>
+                        <td>
+                            <div class="actions-cell">
+                                ${!isCurrentUser ? `<button class="btn-danger" onclick="deleteUserHandler(${u.id})">🗑️ Удалить</button>` : '<span style="color:#445566; font-size:0.75rem;">Нельзя удалить себя</span>'}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        function deleteUserHandler(id) {
+    const users = getUsersList();
+    const user = users.find(u => u.id === id);
+    if (!user) {
+        showNotification('Пользователь не найден', 'error');
+        return;
+    }
+    if (user.id === getCurrentUser()?.id) {
+        showNotification('Нельзя удалить самого себя', 'error');
+        return;
+    }
+    showConfirmModal(
+        `Вы уверены, что хотите удалить пользователя «${user.username}»? Это действие нельзя отменить.`,
+        function() {
+            const result = deleteUser(id);
+            if (result.success) {
+                renderUsers();
+                updateStatsDisplay();
+                showNotification(`🗑️ Пользователь «${user.username}» удалён`, 'warning');
+            } else {
+                showNotification(result.message, 'error');
+            }
+        }
+    );
+}
+
+        function updateStatsDisplay() {
+            const statUsers = document.getElementById('statUsers');
+            if (statUsers) {
+                const stats = getStats();
+                statUsers.textContent = stats.totalUsers;
+                document.getElementById('badgeUsers').textContent = stats.totalUsers + ' пользователей';
+            }
+        }
+
+        renderUsers();
+
+        console.log('%c👥 Управление пользователями загружено', 'color:#00ffc8; font-size:14px;');
+    </script>
+</body>
+</html>

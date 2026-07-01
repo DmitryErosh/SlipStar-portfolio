@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление проектами · Админка</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.1);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .admin-header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #ffcc00, #ff8800);
+              -webkit-background-clip: text;
+              background-clip: text;
+              -webkit-text-fill-color: transparent;
+        }
+
+        .back-link {
+            color: #00ffc8;
+            text-decoration: none;
+            transition: 0.3s;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .back-link:hover {
+            color: #ff00c8;
+            transform: translateX(-5px);
+        }
+
+        .btn-add {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #00ffc8, #00ccaa);
+            color: #0a0a0f;
+            border: none;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+
+        .btn-add:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 255, 200, 0.2);
+        }
+
+        .btn-danger {
+            padding: 6px 16px;
+            background: rgba(255, 0, 100, 0.1);
+            color: #ff4466;
+            border: 1px solid rgba(255, 0, 100, 0.2);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 0, 100, 0.2);
+        }
+
+        .btn-edit {
+            padding: 6px 16px;
+            background: rgba(0, 255, 200, 0.08);
+            color: #00ffc8;
+            border: 1px solid rgba(0, 255, 200, 0.1);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+
+        .btn-edit:hover {
+            background: rgba(0, 255, 200, 0.15);
+        }
+
+        .projects-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .projects-table th {
+            text-align: left;
+            color: #667788;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.05);
+            font-weight: 400;
+        }
+
+        .projects-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.03);
+            vertical-align: middle;
+            color: #8899aa;
+            font-size: 0.9rem;
+        }
+
+        .projects-table tr:hover td {
+            background: rgba(0, 255, 200, 0.02);
+        }
+
+        .projects-table .status-badge {
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .status-badge.done { background: rgba(0, 255, 200, 0.12); color: #00ffc8; }
+        .status-badge.wip { background: rgba(255, 200, 0, 0.12); color: #ffcc00; }
+        .status-badge.idea { background: rgba(255, 0, 200, 0.12); color: #ff00c8; }
+
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Модалка */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: linear-gradient(145deg, #1a1a2e, #0f0f1a);
+            border: 1px solid rgba(0, 255, 200, 0.1);
+            border-radius: 30px;
+            max-width: 600px;
+            width: 100%;
+            padding: 35px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-box h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffcc00, #ff8800);
+              -webkit-background-clip: text;
+              background-clip: text;
+              -webkit-text-fill-color: transparent;
+        }
+
+        .modal-box .close-btn {
+            float: right;
+            background: none;
+            border: none;
+            color: #667788;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .modal-box .close-btn:hover {
+            color: #ff4466;
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #8899aa;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 255, 200, 0.08);
+            border-radius: 12px;
+            color: #ccddee;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #00ffc8;
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.05);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group select option {
+            background: #0a0a0f;
+            color: #ccddee;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #00ffc8, #00ccaa);
+            color: #0a0a0f;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(0, 255, 200, 0.2);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #445566;
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .projects-table { font-size: 0.8rem; }
+            .projects-table td, .projects-table th { padding: 8px 10px; }
+            .actions-cell { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h1>📁 Управление проектами</h1>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button class="btn-add" onclick="openAddModal()">➕ Добавить проект</button>
+                    <a href="admin.html" class="back-link">← Назад</a>
+                </div>
+            </div>
+
+            <div id="projectsContainer">
+                <!-- генерируется JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка добавления/редактирования -->
+    <div class="modal-overlay" id="projectModal">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal()">✕</button>
+            <h2 id="modalTitle">➕ Добавить проект</h2>
+            <form id="projectForm">
+                <input type="hidden" id="editId" value="">
+                <div class="form-group">
+                    <label for="pTitle">Название *</label>
+                    <input type="text" id="pTitle" required placeholder="Например: Cyberpunk App">
+                </div>
+                <div class="form-group">
+                    <label for="pIcon">Иконка (эмодзи)</label>
+                    <input type="text" id="pIcon" placeholder="🚀" maxlength="2">
+                </div>
+                <div class="form-group">
+                    <label for="pDesc">Краткое описание *</label>
+                    <input type="text" id="pDesc" required placeholder="Краткое описание проекта">
+                </div>
+                <div class="form-group">
+                    <label for="pFullDesc">Полное описание</label>
+                    <textarea id="pFullDesc" placeholder="Детальное описание проекта..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="pStatus">Статус</label>
+                    <select id="pStatus">
+                        <option value="done">✅ Готово</option>
+                        <option value="wip" selected>⚡ В работе</option>
+                        <option value="idea">💡 Идея</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="pCategory">Категория</label>
+                    <select id="pCategory">
+                        <option value="games">🎮 Игры</option>
+                        <option value="ai">🧠 AI</option>
+                        <option value="tools">🛠️ Инструменты</option>
+                        <option value="web">🌐 Веб</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="pTags">Теги (через запятую)</label>
+                    <input type="text" id="pTags" placeholder="HTML, CSS, JavaScript">
+                </div>
+                <div class="form-group">
+                    <label for="pLink">Ссылка на проект</label>
+                    <input type="text" id="pLink" placeholder="https://example.com">
+                </div>
+                <button type="submit" class="btn-submit">🚀 Сохранить</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/common.js"></script>
+    <script src="../../js/admin.js"></script>
+    <script src="../../js/admin-data.js"></script>
+    <script>
+        // ===== ПРОВЕРКА ПРАВ =====
+        if (!requireAdmin()) {
+            throw new Error('Доступ запрещён');
+        }
+
+        // ===== РЕНДЕР СПИСКА ПРОЕКТОВ =====
+        function renderProjects() {
+            const container = document.getElementById('projectsContainer');
+            const projects = getProjects();
+
+            if (projects.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="icon">📭</span>
+                        <p>Нет ни одного проекта.</p>
+                        <button class="btn-add" onclick="openAddModal()" style="margin-top:15px;">➕ Добавить первый проект</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `<table class="projects-table">
+                <thead>
+                    <tr>
+                        <th>Иконка</th>
+                        <th>Название</th>
+                        <th>Статус</th>
+                        <th>Категория</th>
+                        <th>Теги</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            projects.forEach(p => {
+                const statusText = p.status === 'done' ? '✅ Готово' : p.status === 'wip' ? '⚡ В работе' : '💡 Идея';
+                const categoryMap = { games: '🎮 Игры', ai: '🧠 AI', tools: '🛠️ Инструменты', web: '🌐 Веб' };
+                
+                html += `
+                    <tr>
+                        <td style="font-size:1.5rem;">${p.icon || '📄'}</td>
+                        <td><strong style="color:#ccddee;">${p.title}</strong></td>
+                        <td><span class="status-badge ${p.status}">${statusText}</span></td>
+                        <td>${categoryMap[p.category] || p.category}</td>
+                        <td style="font-size:0.75rem; color:#667788;">${p.tags || '—'}</td>
+                        <td>
+                            <div class="actions-cell">
+                                <button class="btn-edit" onclick="editProject(${p.id})">✏️</button>
+                                <button class="btn-danger" onclick="deleteProjectHandler(${p.id})">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        // ===== ОТКРЫТЬ МОДАЛКУ ДЛЯ ДОБАВЛЕНИЯ =====
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = '➕ Добавить проект';
+            document.getElementById('editId').value = '';
+            document.getElementById('projectForm').reset();
+            document.getElementById('projectModal').classList.add('active');
+        }
+
+        // ===== ОТКРЫТЬ МОДАЛКУ ДЛЯ РЕДАКТИРОВАНИЯ =====
+        function editProject(id) {
+            const project = getProject(id);
+            if (!project) return;
+
+            document.getElementById('modalTitle').textContent = '✏️ Редактировать проект';
+            document.getElementById('editId').value = id;
+            document.getElementById('pTitle').value = project.title || '';
+            document.getElementById('pIcon').value = project.icon || '';
+            document.getElementById('pDesc').value = project.desc || '';
+            document.getElementById('pFullDesc').value = project.fullDesc || '';
+            document.getElementById('pStatus').value = project.status || 'wip';
+            document.getElementById('pCategory').value = project.category || 'web';
+            document.getElementById('pTags').value = (project.tags || []).join(', ');
+            document.getElementById('pLink').value = project.link || '';
+
+            document.getElementById('projectModal').classList.add('active');
+        }
+
+        // ===== ЗАКРЫТЬ МОДАЛКУ =====
+        function closeModal() {
+            document.getElementById('projectModal').classList.remove('active');
+        }
+
+        // ===== СОХРАНЕНИЕ ПРОЕКТА =====
+        document.getElementById('projectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('editId').value;
+            const data = {
+                title: document.getElementById('pTitle').value.trim(),
+                icon: document.getElementById('pIcon').value.trim() || '📄',
+                desc: document.getElementById('pDesc').value.trim(),
+                fullDesc: document.getElementById('pFullDesc').value.trim(),
+                status: document.getElementById('pStatus').value,
+                category: document.getElementById('pCategory').value,
+                tags: document.getElementById('pTags').value.split(',').map(s => s.trim()).filter(Boolean),
+                link: document.getElementById('pLink').value.trim() || '#'
+            };
+
+            if (!data.title || !data.desc) {
+                showNotification('⚠️ Заполните название и краткое описание', 'error');
+                return;
+            }
+
+            if (id) {
+                // Редактирование
+                updateProject(parseInt(id), data);
+                showNotification('✅ Проект обновлён!', 'success');
+            } else {
+                // Добавление
+                const statusText = data.status === 'done' ? 'Готово' : data.status === 'wip' ? 'В работе' : 'Идея';
+                const categoryMap = { games: '🎮 Игры', ai: '🧠 AI', tools: '🛠️ Инструменты', web: '🌐 Веб' };
+                const newProject = {
+                    ...data,
+                    statusText: statusText,
+                    categoryLabel: categoryMap[data.category] || data.category,
+                    date: new Date().getFullYear().toString()
+                };
+                addProject(newProject);
+                showNotification('✅ Проект добавлен!', 'success');
+            }
+
+            closeModal();
+            renderProjects();
+            updateStatsDisplay();
+        });
+
+        // ===== УДАЛЕНИЕ ПРОЕКТА =====
+        function deleteProjectHandler(id) {
+    const project = getProject(id);
+    if (!project) {
+        showNotification('Проект не найден', 'error');
+        return;
+    }
+    showConfirmModal(
+        `Вы уверены, что хотите удалить проект «${project.title}»? Это действие нельзя отменить.`,
+        function() {
+            deleteProject(id);
+            renderProjects();
+            updateStatsDisplay();
+            showNotification(`🗑️ Проект «${project.title}» удалён`, 'warning');
+        }
+    );
+}
+
+        // ===== ОБНОВЛЕНИЕ СТАТИСТИКИ (в админ-панели) =====
+        function updateStatsDisplay() {
+            // Если мы на главной админки – обновляем
+            const statProjects = document.getElementById('statProjects');
+            if (statProjects) {
+                const stats = getStats();
+                statProjects.textContent = stats.totalProjects;
+                document.getElementById('badgeProjects').textContent = stats.totalProjects + ' проектов';
+            }
+        }
+
+        // ===== ЗАКРЫТИЕ МОДАЛКИ ПО ESC =====
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ===== ЗАКРЫТИЕ ПО КЛИКУ ВНЕ =====
+        document.getElementById('projectModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('projectModal')) closeModal();
+        });
+
+        // ===== ЗАПУСК =====
+        renderProjects();
+
+        console.log('%c📁 Управление проектами загружено', 'color:#00ffc8; font-size:14px;');
+    </script>
+</body>
+</html>

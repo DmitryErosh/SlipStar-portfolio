@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форум · Slip_Star</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .forum-container { max-width: 1100px; margin: 0 auto; padding: 20px; position: relative; z-index:1; }
+        .forum-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid rgba(0,255,200,0.1); margin-bottom:30px; flex-wrap:wrap; gap:15px; }
+        .forum-header h1 { font-size:2rem; background:linear-gradient(135deg,#00ffc8,#ff00c8); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+        .btn-primary { background:linear-gradient(135deg,#00ffc8,#00ccaa); color:#0a0a0f; padding:8px 20px; border-radius:30px; text-decoration:none; font-weight:600; transition:0.3s; }
+        .btn-primary:hover { transform:scale(1.05); box-shadow:0 0 30px rgba(0,255,200,0.2); }
+        .btn-secondary { background:rgba(255,255,255,0.05); border:1px solid rgba(0,255,200,0.1); color:#8899aa; padding:8px 20px; border-radius:30px; text-decoration:none; transition:0.3s; }
+        .btn-secondary:hover { border-color:#00ffc8; color:#00ffc8; }
+        .forum-table { width:100%; border-collapse:collapse; margin-bottom:30px; }
+        .forum-table th { text-align:left; color:#667788; font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; padding:12px 15px; border-bottom:1px solid rgba(0,255,200,0.05); font-weight:400; }
+        .forum-table td { padding:15px; border-bottom:1px solid rgba(0,255,200,0.03); vertical-align:middle; }
+        .forum-table tr:hover td { background:rgba(0,255,200,0.02); }
+        .forum-table .topic-title { color:#ccddee; text-decoration:none; font-size:1.05rem; font-weight:500; transition:0.3s; }
+        .forum-table .topic-title:hover { color:#00ffc8; }
+        .forum-table .topic-description { color:#667788; font-size:0.85rem; display:block; margin-top:4px; }
+        .forum-table .topic-meta { color:#445566; font-size:0.7rem; font-family:'Courier New',monospace; }
+        .forum-table .topic-author { color:#8899aa; font-size:0.8rem; }
+        .forum-table .topic-stats { text-align:center; color:#667788; font-size:0.8rem; min-width:80px; }
+        .forum-table .topic-stats .num { font-weight:600; color:#ccddee; }
+        .forum-table .admin-actions { display:flex; gap:8px; margin-top:5px; }
+        .forum-table .admin-actions button { background:none; border:none; cursor:pointer; font-size:0.8rem; padding:2px 8px; border-radius:12px; transition:0.3s; font-family:inherit; color:#00ffc8; }
+        .forum-table .admin-actions button:hover { background:rgba(0,255,200,0.08); }
+        .forum-table .admin-actions .delete-btn { color:#ff4466; }
+        .forum-table .admin-actions .delete-btn:hover { background:rgba(255,68,102,0.08); }
+        .topic-link { display:flex; flex-direction:column; gap:4px; }
+        .topic-link .topic-title-wrap { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+        .topic-link .topic-title-wrap .topic-status { font-size:0.55rem; padding:2px 8px; border-radius:12px; text-transform:uppercase; letter-spacing:0.5px; }
+        .topic-link .topic-title-wrap .topic-status.closed { background:rgba(255,0,0,0.08); color:#ff4466; border:1px solid rgba(255,0,0,0.1); }
+        .topic-link .topic-title-wrap .topic-status.pinned { background:rgba(255,200,0,0.08); color:#ffcc00; border:1px solid rgba(255,200,0,0.1); }
+        .empty-state { text-align:center; padding:60px 20px; color:#445566; }
+        .empty-state .icon { font-size:4rem; display:block; margin-bottom:20px; }
+        .empty-state h3 { color:#8899aa; margin-bottom:10px; }
+        .actions { display:flex; gap:10px; flex-wrap:wrap; }
+        @media (max-width:768px) { .forum-table { font-size:0.85rem; } .forum-table td, .forum-table th { padding:10px 8px; } }
+    </style>
+</head>
+<body>
+    <!-- ===== ХЕДЕР С НАВИГАЦИЕЙ ===== -->
+    <header class="header" role="banner">
+        <div class="logo" aria-label="Project Slip Star">
+            Project Slip_Star
+            <span>// v3.0</span>
+        </div>
+        <nav class="nav-terminal" role="navigation" aria-label="Основная навигация">
+            <a href="../../index.html#projects" class="nav-link">[ПРОЕКТЫ]</a>
+            <a href="../../index.html#stats" class="nav-link">[СТАТИСТИКА]</a>
+            <a href="../../index.html#blog" class="nav-link">[ЛАБА]</a>
+            <a href="../../pages/about.html" class="nav-link">[ОБ АВТОРЕ]</a>
+            <a href="../../pages/feedback.html" class="nav-link">[ОБРАТНАЯ СВЯЗЬ]</a>
+            <a href="https://github.com/DmitryErosh" target="_blank" rel="noopener noreferrer" class="nav-link">[GITHUB]</a>
+            <a href="forum.html" class="nav-link active">[ФОРУМ]</a>
+            <span id="navUserStatus"></span>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="forum-container">
+            <div class="forum-header">
+                <h1>💬 Форум</h1>
+                <div class="actions">
+                    <a href="forum-new-topic.html" class="btn-primary" id="newTopicBtn">➕ Новая тема</a>
+                    <a href="../../index.html" class="btn-secondary">← На главную</a>
+                </div>
+            </div>
+            <div id="forumContent">
+                <!-- генерируется JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/common.js"></script>
+    <script src="../../js/forum.js"></script>
+    <script>
+        (function() {
+            const user = getCurrentUser();
+            // isAdmin объявляем только здесь, больше нигде
+            const isAdmin = user && user.role === 'admin';
+
+            // Кнопка "Новая тема" видна только авторизованным
+            if (!user) {
+                document.getElementById('newTopicBtn').style.display = 'none';
+            }
+
+            function renderTopics() {
+                const container = document.getElementById('forumContent');
+                const topics = getTopics();
+
+                if (topics.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <span class="icon">📭</span>
+                            <h3>Пока нет ни одной темы</h3>
+                            <p style="color:#667788;">Будьте первым, кто создаст тему!</p>
+                            ${user ? '<a href="forum-new-topic.html" class="btn-primary" style="display:inline-block; margin-top:15px;">➕ Создать тему</a>' : ''}
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = `<table class="forum-table">
+                    <thead><tr>
+                        <th>Тема</th>
+                        <th style="text-align:center; width:80px;">Ответы</th>
+                        <th style="width:120px;">Автор</th>
+                        ${isAdmin ? '<th style="width:100px;">Управление</th>' : ''}
+                    </tr></thead><tbody>`;
+
+                topics.forEach(topic => {
+                    const statusLabel = topic.status === 'pinned' ? '📌 Закреплена' :
+                                        topic.status === 'closed' ? '🔒 Закрыта' : '';
+                    const statusClass = topic.status === 'pinned' ? 'pinned' :
+                                        topic.status === 'closed' ? 'closed' : '';
+
+                    html += `
+                        <tr>
+                            <td>
+                                <div class="topic-link">
+                                    <div class="topic-title-wrap">
+                                        <a href="forum-topic.html?id=${topic.id}" class="topic-title">${topic.title}</a>
+                                        ${statusLabel ? `<span class="topic-status ${statusClass}">${statusLabel}</span>` : ''}
+                                    </div>
+                                    ${topic.description ? `<span class="topic-description">${topic.description}</span>` : ''}
+                                    <span class="topic-meta">${new Date(topic.createdAt).toLocaleString()}</span>
+                                </div>
+                            </td>
+                            <td class="topic-stats"><span class="num">${topic.replies}</span></td>
+                            <td class="topic-author">${topic.author}</td>
+                            ${isAdmin ? `
+                                <td>
+                                    <div class="admin-actions">
+                                        <button onclick="editTopic(${topic.id})">✏️</button>
+                                        <button onclick="deleteTopic(${topic.id})" class="delete-btn">🗑️</button>
+                                        <button onclick="togglePin(${topic.id})">📌</button>
+                                        <button onclick="toggleClose(${topic.id})">🔒</button>
+                                    </div>
+                                </td>
+                            ` : ''}
+                        </tr>
+                    `;
+                });
+
+                html += `</tbody></table>`;
+                container.innerHTML = html;
+            }
+
+            // Админские функции (объявлены через window, чтобы были доступны из onclick)
+            window.deleteTopic = function(id) {
+    const topics = getTopics();
+    const topic = topics.find(t => t.id === id);
+    if (!topic) return;
+    if (!confirm(`Вы уверены, что хотите удалить тему «${topic.title}» и все сообщения в ней?`)) return;
+    deleteTopic(id);
+    renderTopics();
+};
+
+            window.editTopic = function(id) {
+                const newTitle = prompt('Введите новый заголовок:');
+                if (newTitle === null || newTitle.trim().length < 3) return;
+                const topics = getTopics();
+                const topic = topics.find(t => t.id === id);
+                if (topic) {
+                    topic.title = newTitle.trim();
+                    saveTopics(topics);
+                    renderTopics();
+                }
+            };
+
+            window.togglePin = function(id) {
+                togglePinTopic(id);
+                renderTopics();
+            };
+
+            window.toggleClose = function(id) {
+                toggleCloseTopic(id);
+                renderTopics();
+            };
+
+            renderTopics();
+        })();
+    </script>
+</body>
+</html>
